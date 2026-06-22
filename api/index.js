@@ -6,7 +6,7 @@ export default async function handler(req, res) {
     const { query } = req.query;
 
     if (!query) {
-        return res.status(400).send(JSON.stringify([{ error: "No query provided", Credit: "@RichUniversal" }], null, 2));
+        return res.status(400).send(JSON.stringify([{ error: "No query provided" }, { Credit: "@RichUniversal" }], null, 2));
     }
 
     const apiUrl = `https://rootx-osint.in/?type=aadhar_fam_v2&key=swayam&query=${query}`;
@@ -25,7 +25,7 @@ export default async function handler(req, res) {
             dataArray = [rawData]; 
         }
 
-        // 2. Process each item in the array to scrub unwanted keys and add the credit
+        // 2. Process each item in the array to scrub unwanted keys ONLY (No credit injected here)
         let finalOutput = dataArray.map(item => {
             delete item.req_left;
             delete item.req_total;
@@ -33,13 +33,11 @@ export default async function handler(req, res) {
             delete item.developer;
             delete item.success;
             delete item.msg;
-
-            // Inject Credit into each block
-            item.Credit = "@RichUniversal";
+            
             return item;
         });
 
-        // 3. Push the separate, standalone credit object to the very bottom
+        // 3. Push the separate, standalone credit object ONCE at the very bottom
         finalOutput.push({
             "Credit": "@RichUniversal"
         });
@@ -48,6 +46,6 @@ export default async function handler(req, res) {
         return res.status(200).send(JSON.stringify(finalOutput, null, 2));
         
     } catch (error) {
-        return res.status(500).send(JSON.stringify([{ error: "Error fetching data", Credit: "@RichUniversal" }], null, 2));
+        return res.status(500).send(JSON.stringify([{ error: "Error fetching data" }, { Credit: "@RichUniversal" }], null, 2));
     }
 }
